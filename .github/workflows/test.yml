@@ -1,0 +1,70 @@
+name: SMS tests and lint
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: sms-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: hypercube-sms
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hypercube-sms
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/go-hypercube
+          path: go-hypercube
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: hypercube-sms/go.mod
+          cache-dependency-path: hypercube-sms/go.sum
+      - name: Test with race detection
+        env:
+          GOFLAGS: -race -count=1 -timeout=5m
+        run: make test
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: hypercube-sms
+      - uses: actions/checkout@v7
+        with:
+          repository: go-hypercube/go-hypercube
+          path: go-hypercube
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: hypercube-sms/go.mod
+          cache-dependency-path: hypercube-sms/go.sum
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
+          working-directory: hypercube-sms
+
+  ci:
+    name: CI
+    if: ${{ always() }}
+    needs: [test, lint]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    env:
+      JOB_RESULTS: ${{ toJSON(needs.*.result) }}
+    steps:
+      - name: Require every CI job to pass
+        run: jq -e 'all(.[]; . == "success")' <<< "$JOB_RESULTS"
