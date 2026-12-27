@@ -5,8 +5,7 @@ plugins. The module includes completed messages, replaceable transports,
 `TransportFunc`, Twilio, explicit configuration, and a recording test transport.
 
 SMS has no dependency on hypercube-mail, hypercube-auth, or
-hypercube-authorization. Their existing delivery paths remain separate until a
-future notification migration. Templates, localization policy, recipient routing,
+hypercube-authorization. Auth uses the shared SMS adapter through encrypted notifications. Templates, localization policy, recipient routing,
 authentication codes, queues, retries, callbacks, delivery tracking, and
 notification orchestration belong to callers or higher-level services.
 
