@@ -3,9 +3,7 @@ module github.com/go-hypercube/hypercube-sms
 go 1.27.3
 
 require (
-	github.com/go-hypercube/go-hypercube v0.0.0
-	github.com/go-hypercube/hypercube-cache-memory v0.0.0-20260806114332-e975c82582c0
-	github.com/go-hypercube/hypercube-queue-memory v0.0.0-20261003003617-851cf943d034
+	github.com/go-hypercube/go-hypercube v0.0.0-20261227214621-3e2e7aed7b45
 	github.com/mattn/go-sqlite3 v1.14.32
 )
 
