@@ -13,8 +13,6 @@ import (
 	"github.com/go-hypercube/go-hypercube/config"
 	"github.com/go-hypercube/go-hypercube/database"
 	"github.com/go-hypercube/go-hypercube/plugin"
-	memorycache "github.com/go-hypercube/hypercube-cache-memory"
-	memoryqueue "github.com/go-hypercube/hypercube-queue-memory"
 	sms "github.com/go-hypercube/hypercube-sms"
 	"github.com/go-hypercube/hypercube-sms/smstest"
 	_ "github.com/mattn/go-sqlite3"
@@ -44,7 +42,7 @@ func TestPluginBindingsAndOwnership(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	a, err := app.New(&app.Options{Config: cfg, Database: db, DatabaseDialect: database.SQLite, Cache: memorycache.New(), Queue: memoryqueue.New(), Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	a, err := app.New(&app.Options{Config: cfg, Database: db, DatabaseDialect: database.SQLite, Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
 	if err != nil {
 		t.Fatal(err)
 	}

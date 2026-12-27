@@ -174,3 +174,5 @@ make lint
 make test
 go test -mod=readonly -race -count=1 -timeout=5m ./...
 ```
+
+Shared application cache and queue are optional. Injected resources remain caller-owned. Synchronous operations need no shared application cache or queue.
