@@ -38,7 +38,7 @@ func run(ctx context.Context, send bool) error {
 		if err != nil {
 			return err
 		}
-		options, err = sms.OptionsFromConfig(cfg)
+		options, err = smsOptions(cfg)
 		if err != nil {
 			return err
 		}

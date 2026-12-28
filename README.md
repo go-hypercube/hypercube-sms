@@ -120,21 +120,12 @@ inspect them deliberately. SMS performs no production logging.
 
 ## Configuration and plugin
 
-`OptionsFromConfig(config.Config)` constructs options and Twilio without sending:
-
-| Key | Default or requirement |
-| --- | --- |
-| `SMS_FROM` | Required valid default sender |
-| `SMS_TWILIO_ACCOUNT_SID` | Required valid account SID |
-| `SMS_TWILIO_AUTH_TOKEN` | Required valid auth token |
-| `SMS_TIMEOUT` | Absent selects `10s`; present must be a positive duration |
-
-Configuration errors wrap `ErrInvalidOptions` and core's applicable
-`config.ErrMissingKey` or `config.ErrInvalidValue`, and identify keys without
-printing their values. No `AUTH_*`, `MAIL_*`, or unprefixed Twilio settings are
-read. The library does not implicitly load environment variables. Use typed
-`TwilioOptions` for HTTP client injection; replace `Options.Transport` for a
-different provider. There is no driver selector or configurable endpoint.
+Construct `NewTwilio(TwilioOptions{AccountSID: sid, AuthToken: token})`, then
+supply it as `Options.Transport` with a valid `Options.From` sender.
+Both service and Twilio timeouts default to 10s; negative timeouts are rejected.
+The SID, token, sender, and injected client are validated at construction.
+Dependencies remain caller-owned. The standalone example explicitly maps its
+SMS_* environment conventions; the library never reads environment settings.
 
 Construct `sms.New(options)` and call `application.UsePlugin` before Setup. The
 plugin is named `sms`, version `v0.1.0`, with no plugin dependencies. After Setup,
