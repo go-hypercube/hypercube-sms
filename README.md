@@ -167,3 +167,6 @@ go test -mod=readonly -race -count=1 -timeout=5m ./...
 ```
 
 Shared application cache and queue are optional. Injected resources remain caller-owned. Synchronous operations need no shared application cache or queue.
+
+Local CI compatibility: run `make ci-check` before pushing changes. See
+[local CI checks](docs/local-ci.md) for prerequisites, full tests, and logs.
