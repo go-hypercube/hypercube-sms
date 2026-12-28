@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/go-hypercube/go-hypercube/app"
-	"github.com/go-hypercube/go-hypercube/config"
 	"github.com/go-hypercube/go-hypercube/database"
 	"github.com/go-hypercube/go-hypercube/plugin"
 	sms "github.com/go-hypercube/hypercube-sms"
@@ -29,10 +28,6 @@ func (o *ownedTransport) Close() error { o.closed = true; return nil }
 
 // TestPluginBindingsAndOwnership exercises a real host lifecycle without migrations.
 func TestPluginBindingsAndOwnership(t *testing.T) {
-	cfg, err := config.NewEnvConfigFromString("")
-	if err != nil {
-		t.Fatal(err)
-	}
 	db, err := sql.Open("sqlite3", ":memory:")
 	if err != nil {
 		t.Fatal(err)
@@ -42,7 +37,7 @@ func TestPluginBindingsAndOwnership(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	a, err := app.New(&app.Options{Config: cfg, Database: db, DatabaseDialect: database.SQLite, Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
+	a, err := app.New(&app.Options{Database: db, DatabaseDialect: database.SQLite, Logger: slog.New(slog.NewTextHandler(io.Discard, nil))})
 	if err != nil {
 		t.Fatal(err)
 	}
