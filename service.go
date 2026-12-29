@@ -5,10 +5,16 @@ import (
 	"fmt"
 	"reflect"
 	"time"
+
+	"github.com/go-hypercube/go-hypercube/event"
 )
 
 // Options configures synchronous delivery. Injected resources remain caller-owned.
 type Options struct {
+	// Events publishes safe metadata; plugins inherit their application event scope.
+	Events *event.Client
+	// CaptureContent explicitly enables bounded mail/SMS content event previews.
+	CaptureContent bool
 	// Transport submits messages and must support concurrent, cancellable calls.
 	Transport Transport
 	// From supplies the sender only when Message.From is empty.
@@ -40,7 +46,9 @@ func NewService(o Options) (*Service, error) {
 
 // Send applies defaults to a value copy and delegates once in the calling goroutine.
 // An earlier caller deadline wins. The transport must cooperate with cancellation.
-func (s *Service) Send(ctx context.Context, m Message) error {
+func (s *Service) Send(ctx context.Context, m Message) (err error) {
+	ctx, finish := s.beginSend(ctx, m)
+	defer finish(&err)
 	ctx, cancel := context.WithTimeout(ctx, s.options.Timeout)
 	defer cancel()
 	if err := ctx.Err(); err != nil {
