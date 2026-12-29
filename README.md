@@ -170,3 +170,17 @@ Shared application cache and queue are optional. Injected resources remain calle
 
 Local CI compatibility: run `make ci-check` before pushing changes. See
 [local CI checks](docs/local-ci.md) for prerequisites, full tests, and logs.
+
+## Developer workbench
+
+Call `RegisterInspector(inspector)` before application setup to register this
+module's typed event adapter. Construct the inspector before the app and call
+`inspector.Attach(app)` before `Setup`. The workbench requires an application
+redactor and explicit route authorization; see the core `inspect` package.
+
+Plugins inherit their application event client. Standalone services can supply
+`Options.Events`. Send start/outcome observations retain metadata and correlation,
+while preserving submission results and transport ownership. Content is disabled
+by default: both `Options.CaptureContent` and inspector `Previews.Content` must be
+explicitly enabled. Each content preview is bounded to 8 KiB; oversized content is
+omitted and marked truncated. Application redaction still applies before storage.
