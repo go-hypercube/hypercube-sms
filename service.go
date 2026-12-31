@@ -6,11 +6,15 @@ import (
 	"reflect"
 	"time"
 
+	"github.com/go-hypercube/go-hypercube/observe"
+
 	"github.com/go-hypercube/go-hypercube/event"
 )
 
 // Options configures synchronous delivery. Injected resources remain caller-owned.
 type Options struct {
+	// Instrumentation receives value-only operation telemetry; nil disables standalone observation.
+	Instrumentation observe.Instrumentation
 	// Events publishes safe metadata; plugins inherit their application event scope.
 	Events *event.Client
 	// CaptureContent explicitly enables bounded mail/SMS content event previews.
@@ -47,6 +51,9 @@ func NewService(o Options) (*Service, error) {
 // Send applies defaults to a value copy and delegates once in the calling goroutine.
 // An earlier caller deadline wins. The transport must cooperate with cancellation.
 func (s *Service) Send(ctx context.Context, m Message) (err error) {
+	ctx, telemetryFinish := s.beginTelemetry(ctx, "Send")
+	defer telemetryFinish(&err, nil)
+
 	ctx, finish := s.beginSend(ctx, m)
 	defer finish(&err)
 	ctx, cancel := context.WithTimeout(ctx, s.options.Timeout)
